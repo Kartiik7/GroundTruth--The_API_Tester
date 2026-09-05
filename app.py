@@ -31,29 +31,53 @@ GROQ_API_KEY = os.environ.get("GROQ_API_KEY", "")
 
 # ── Helper Functions ──────────────────────────────────────────────────────────
 
-def fetch_spec(source: str) -> Dict[str, Any]:
+def fetch_spec(source: str, is_url: bool) -> Dict[str, Any]:
     """Fetch spec from URL or parse uploaded file content."""
-    if source.startswith("http"):
-        resp = requests.get(source, timeout=10)
-        resp.raise_for_status()
-        content = resp.text
+    if is_url:
+        try:
+            resp = requests.get(source, timeout=10)
+            resp.raise_for_status()
+            content = resp.text
+        except requests.exceptions.HTTPError as e:
+            st.error(f"HTTP Error while fetching spec: {e.response.status_code} {e.response.reason}")
+            st.stop()
+        except requests.exceptions.RequestException as e:
+            st.error(f"Network error while fetching spec: {str(e)}")
+            st.stop()
     else:
         content = source
 
     try:
-        return yaml.safe_load(content)
-    except yaml.YAMLError:
-        return json.loads(content)
+        spec = yaml.safe_load(content)
+        if isinstance(spec, str):
+            # Sometimes raw text parses as a valid YAML string. Fall back to JSON.
+            spec = json.loads(content)
+    except Exception:
+        try:
+            spec = json.loads(content)
+        except Exception:
+            st.error("Failed to parse spec. The content is not valid YAML or JSON.")
+            st.stop()
+            
+    if not isinstance(spec, dict):
+        st.error("This doesn't look like a valid OpenAPI spec (parsed result is not a dictionary).")
+        st.stop()
+        
+    if "paths" not in spec or not ("openapi" in spec or "swagger" in spec):
+        st.error("This doesn't look like a valid OpenAPI spec (missing 'paths' or 'openapi'/'swagger' top-level keys).")
+        st.stop()
+
+    return spec
 
 
-def run_pipeline(spec_content: str, base_url: str, endpoint_path: str, method: str, allow_mutations: bool):
+def run_pipeline(spec_content: str, is_url: bool, base_url: str, endpoint_path: str, method: str, allow_mutations: bool):
     """Runs the 5 GroundTruth modules."""
     st.session_state.run_count += 1
 
     try:
         # Module 1: Spec Parser
         with st.spinner("Module 1: Parsing OpenAPI spec..."):
-            spec = fetch_spec(spec_content)
+            spec = fetch_spec(spec_content, is_url)
             endpoint = parse_endpoint(spec, endpoint_path, method.lower())
 
         # Module 2: Test Generator
@@ -129,15 +153,15 @@ with st.sidebar:
     spec_content = ""
     
     if spec_source_type == "URL":
-        spec_url = st.text_input("Spec URL", value="http://localhost:8001/openapi.json")
+        spec_url = st.text_input("Spec URL", value="http://localhost:8001/openapi.json").strip()
         spec_content = spec_url
     else:
         uploaded_file = st.file_uploader("Upload Spec (.yaml, .yml, .json)", type=["yaml", "yml", "json"])
         if uploaded_file is not None:
             spec_content = uploaded_file.getvalue().decode("utf-8")
     
-    base_url = st.text_input("API Base URL", value="http://localhost:8001")
-    endpoint_path = st.text_input("Endpoint Path", value="/orders/{order_id}")
+    base_url = st.text_input("API Base URL", value="http://localhost:8001").strip()
+    endpoint_path = st.text_input("Endpoint Path", value="/orders/{order_id}").strip()
     method = st.selectbox("HTTP Method", ["GET", "POST", "PUT", "DELETE", "PATCH"])
     
     allow_mutations = st.checkbox("Allow Mutations", value=False, help="Must be checked to run non-GET methods.")
@@ -154,9 +178,13 @@ with st.sidebar:
 # ── Main Content Area ─────────────────────────────────────────────────────────
 
 if run_clicked:
+    if spec_source_type == "URL" and not (spec_content.startswith("http://") or spec_content.startswith("https://")):
+        st.error("Spec URL must be a valid http:// or https:// address — use File Upload for local files instead")
+        st.stop()
+
     st.markdown("---")
     test_cases, results, validations, summary, json_report = run_pipeline(
-        spec_content, base_url, endpoint_path, method, allow_mutations
+        spec_content, spec_source_type == "URL", base_url, endpoint_path, method, allow_mutations
     )
 
     if summary:
