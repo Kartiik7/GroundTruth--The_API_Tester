@@ -1,0 +1,263 @@
+{
+  "groundtruth_version": "0.1.0",
+  "generated_at": "2026-09-04T09:30:49.983642+00:00",
+  "endpoint": {
+    "path": "/orders/{order_id}",
+    "method": "get",
+    "operation_id": "get_order_orders__order_id__get",
+    "summary": "Get a single order by ID"
+  },
+  "summary": {
+    "total_cases": 5,
+    "outcome_counts": {
+      "SPEC_MATCH": 4,
+      "SPEC_VIOLATION": 1
+    },
+    "outcome_pct": {
+      "SPEC_MATCH": 80.0,
+      "SPEC_VIOLATION": 20.0
+    },
+    "by_category": {
+      "happy_path": {
+        "SPEC_MATCH": 1
+      },
+      "not_found": {
+        "SPEC_MATCH": 1
+      },
+      "invalid_input": {
+        "SPEC_MATCH": 1
+      },
+      "edge_case": {
+        "SPEC_MATCH": 1,
+        "SPEC_VIOLATION": 1
+      }
+    },
+    "llm_matched_count": 3,
+    "llm_checkable_count": 5,
+    "llm_accuracy_pct": 60.0,
+    "spec_violation_ids": [
+      "tc_005"
+    ]
+  },
+  "test_cases": [
+    {
+      "id": "tc_001",
+      "category": "happy_path",
+      "description": "Retrieve an existing order with a typical valid ID",
+      "path_params": {
+        "order_id": 123
+      },
+      "query_params": {},
+      "headers": {},
+      "request_body": null,
+      "expected_status": 200
+    },
+    {
+      "id": "tc_002",
+      "category": "not_found",
+      "description": "Request an order ID that does not exist in the system",
+      "path_params": {
+        "order_id": 999999
+      },
+      "query_params": {},
+      "headers": {},
+      "request_body": null,
+      "expected_status": 404
+    },
+    {
+      "id": "tc_003",
+      "category": "invalid_input",
+      "description": "Provide a non‑integer value for order_id, triggering validation error",
+      "path_params": {
+        "order_id": "abc"
+      },
+      "query_params": {},
+      "headers": {},
+      "request_body": null,
+      "expected_status": 422
+    },
+    {
+      "id": "tc_004",
+      "category": "edge_case",
+      "description": "Use a negative integer for order_id, which is outside the allowed range",
+      "path_params": {
+        "order_id": -5
+      },
+      "query_params": {},
+      "headers": {},
+      "request_body": null,
+      "expected_status": 422
+    },
+    {
+      "id": "tc_005",
+      "category": "edge_case",
+      "description": "Request the smallest possible positive order_id (1) to verify lower bound handling",
+      "path_params": {
+        "order_id": 1
+      },
+      "query_params": {},
+      "headers": {},
+      "request_body": null,
+      "expected_status": 200
+    }
+  ],
+  "execution_results": [
+    {
+      "test_case_id": "tc_001",
+      "endpoint_path": "/orders/{order_id}",
+      "method": "get",
+      "status_code": 404,
+      "response_body": {
+        "detail": "Order not found"
+      },
+      "response_headers": {
+        "date": "Fri, 04 Sep 2026 09:30:39 GMT",
+        "server": "uvicorn",
+        "content-length": "28",
+        "content-type": "application/json"
+      },
+      "response_time_ms": 2455.44,
+      "skipped": false,
+      "skip_reason": null,
+      "error": null
+    },
+    {
+      "test_case_id": "tc_002",
+      "endpoint_path": "/orders/{order_id}",
+      "method": "get",
+      "status_code": 404,
+      "response_body": {
+        "detail": "Order not found"
+      },
+      "response_headers": {
+        "date": "Fri, 04 Sep 2026 09:30:41 GMT",
+        "server": "uvicorn",
+        "content-length": "28",
+        "content-type": "application/json"
+      },
+      "response_time_ms": 2399.22,
+      "skipped": false,
+      "skip_reason": null,
+      "error": null
+    },
+    {
+      "test_case_id": "tc_003",
+      "endpoint_path": "/orders/{order_id}",
+      "method": "get",
+      "status_code": 422,
+      "response_body": {
+        "detail": [
+          {
+            "type": "int_parsing",
+            "loc": [
+              "path",
+              "order_id"
+            ],
+            "msg": "Input should be a valid integer, unable to parse string as an integer",
+            "input": "abc"
+          }
+        ]
+      },
+      "response_headers": {
+        "date": "Fri, 04 Sep 2026 09:30:44 GMT",
+        "server": "uvicorn",
+        "content-length": "153",
+        "content-type": "application/json"
+      },
+      "response_time_ms": 2507.38,
+      "skipped": false,
+      "skip_reason": null,
+      "error": null
+    },
+    {
+      "test_case_id": "tc_004",
+      "endpoint_path": "/orders/{order_id}",
+      "method": "get",
+      "status_code": 404,
+      "response_body": {
+        "detail": "Order not found"
+      },
+      "response_headers": {
+        "date": "Fri, 04 Sep 2026 09:30:47 GMT",
+        "server": "uvicorn",
+        "content-length": "28",
+        "content-type": "application/json"
+      },
+      "response_time_ms": 2423.51,
+      "skipped": false,
+      "skip_reason": null,
+      "error": null
+    },
+    {
+      "test_case_id": "tc_005",
+      "endpoint_path": "/orders/{order_id}",
+      "method": "get",
+      "status_code": 200,
+      "response_body": {
+        "id": 1,
+        "item_id": 1,
+        "quantity": 2,
+        "total_price": "19.98"
+      },
+      "response_headers": {
+        "date": "Fri, 04 Sep 2026 09:30:49 GMT",
+        "server": "uvicorn",
+        "content-length": "55",
+        "content-type": "application/json"
+      },
+      "response_time_ms": 2437.19,
+      "skipped": false,
+      "skip_reason": null,
+      "error": null
+    }
+  ],
+  "validation_results": [
+    {
+      "test_case_id": "tc_001",
+      "outcome": "SPEC_MATCH",
+      "llm_prediction_matched": false,
+      "reason": "Status 404 matches spec. No body schema defined for 404 — body not validated.",
+      "actual_status_code": 404,
+      "llm_expected_status": 200,
+      "schema_errors": null
+    },
+    {
+      "test_case_id": "tc_002",
+      "outcome": "SPEC_MATCH",
+      "llm_prediction_matched": true,
+      "reason": "Status 404 matches spec. No body schema defined for 404 — body not validated.",
+      "actual_status_code": 404,
+      "llm_expected_status": 404,
+      "schema_errors": null
+    },
+    {
+      "test_case_id": "tc_003",
+      "outcome": "SPEC_MATCH",
+      "llm_prediction_matched": true,
+      "reason": "Status 422 matches spec and response body satisfies the 422 schema.",
+      "actual_status_code": 422,
+      "llm_expected_status": 422,
+      "schema_errors": null
+    },
+    {
+      "test_case_id": "tc_004",
+      "outcome": "SPEC_MATCH",
+      "llm_prediction_matched": false,
+      "reason": "Status 404 matches spec. No body schema defined for 404 — body not validated.",
+      "actual_status_code": 404,
+      "llm_expected_status": 422,
+      "schema_errors": null
+    },
+    {
+      "test_case_id": "tc_005",
+      "outcome": "SPEC_VIOLATION",
+      "llm_prediction_matched": true,
+      "reason": "Status 200 is documented but response body violates the 200 schema (1 error(s) found).",
+      "actual_status_code": 200,
+      "llm_expected_status": 200,
+      "schema_errors": [
+        "[total_price] '19.98' is not of type 'number'"
+      ]
+    }
+  ]
+}

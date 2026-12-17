@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "groundtruth-api-tester"
+version = "0.1.0"
+description = "A spec-driven API tester using LLMs to generate scenarios."
+readme = "README.md"
+requires-python = ">=3.9"
+authors = [
+    { name = "Kartiik7", email = "kartiikk621@gmail.com" }
+]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Intended Audience :: Developers",
+    "Topic :: Software Development :: Testing",
+]
+dependencies = [
+    "groq>=0.9.0",
+    "httpx>=0.27.0",
+    "pyyaml>=6.0",
+    "jsonschema>=4.22.0",
+    "python-dotenv>=1.0.0",
+    "streamlit>=1.38.0",
+    "pandas>=2.2.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/Kartiik7/GroundTruth"
+
+[project.scripts]
+groundtruth = "cli:main"
+
+[tool.setuptools]
+packages = ["groundtruth"]
+py-modules = ["cli", "app"]
